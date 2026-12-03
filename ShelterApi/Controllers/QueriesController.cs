@@ -49,4 +49,29 @@ public class QueriesController : ControllerBase
             return BadRequest(new { message = ex.Message, result = (object?)null });
         }
     }
+
+    [HttpGet("animalsOfShelter")]
+    public async Task<ActionResult> AnimalsOfShelter(Guid shelterId)
+    {
+        try
+        {
+            var shelter = await _context.Shelters
+                .Include(s => s.Animals)
+                .Where(s => s.Id == shelterId)
+                .FirstOrDefaultAsync();
+
+            if (shelter == null)
+            {
+                return NotFound(new { message = "Nincs ilyen menhely", result = shelter });
+            }
+
+            return Ok(new { message = "Sikeres lekrdezes", result = shelter });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message, result = (object?)null });
+        }
+
+
+    }
 }
