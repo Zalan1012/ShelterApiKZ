@@ -71,7 +71,25 @@ public class QueriesController : ControllerBase
         {
             return BadRequest(new { message = ex.Message, result = (object?)null });
         }
+    }
 
 
+
+    [HttpGet("animalCountByShelter")]
+    public async Task<ActionResult> AnimalCountByShelter()
+    {
+        try
+        {
+            var counts = await _context.Shelters
+                .Select(s => new { s.Name, AnimalCount = s.Animals.Count() })
+                .OrderByDescending(x => x.AnimalCount)
+                .ToListAsync();
+
+            return Ok(new { message = "Sikeres lekerdezes", result = counts });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message, result = (object?)null });
+        }
     }
 }
